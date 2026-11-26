@@ -1,0 +1,40 @@
+name: ucb-practicas
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ucb-practicas-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ucb_practicas}
+      POSTGRES_USER: ${POSTGRES_USER:-ucb_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ucb_dev_2026}
+      TZ: America/La_Paz
+      PGTZ: America/La_Paz
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-ucb_app} -d ${POSTGRES_DB:-ucb_practicas}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  adminer:
+    image: adminer:latest
+    container_name: ucb-practicas-adminer
+    restart: unless-stopped
+    ports:
+      - "${ADMINER_PORT:-8081}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
