@@ -8,6 +8,10 @@
 
   <ItemGroup>
     <PackageReference Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
   </ItemGroup>
 
@@ -23,6 +27,7 @@
     <ProjectReference Include="..\Modules\Monitoring\UCB.Practicas.Monitoring.csproj" />
     <ProjectReference Include="..\Modules\Evaluation\UCB.Practicas.Evaluation.csproj" />
     <ProjectReference Include="..\Modules\Analytics\UCB.Practicas.Analytics.csproj" />
+    <ProjectReference Include="..\UCB.Practicas.Infrastructure\UCB.Practicas.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

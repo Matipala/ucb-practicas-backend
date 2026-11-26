@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Identity\UCB.Practicas.Identity.csproj" />
+    <ProjectReference Include="..\Modules\Users\UCB.Practicas.Users.csproj" />
+    <ProjectReference Include="..\Modules\Careers\UCB.Practicas.Careers.csproj" />
+    <ProjectReference Include="..\Modules\CareerConfig\UCB.Practicas.CareerConfig.csproj" />
+    <ProjectReference Include="..\Modules\Companies\UCB.Practicas.Companies.csproj" />
+    <ProjectReference Include="..\Modules\Internships\UCB.Practicas.Internships.csproj" />
+    <ProjectReference Include="..\Modules\Documents\UCB.Practicas.Documents.csproj" />
+    <ProjectReference Include="..\Modules\Monitoring\UCB.Practicas.Monitoring.csproj" />
+    <ProjectReference Include="..\Modules\Evaluation\UCB.Practicas.Evaluation.csproj" />
+    <ProjectReference Include="..\Modules\Analytics\UCB.Practicas.Analytics.csproj" />
+    <ProjectReference Include="..\UCB.Practicas.Shared\UCB.Practicas.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

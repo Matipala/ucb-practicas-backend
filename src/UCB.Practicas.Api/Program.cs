@@ -9,6 +9,7 @@ using UCB.Practicas.Companies;
 using UCB.Practicas.Documents;
 using UCB.Practicas.Evaluation;
 using UCB.Practicas.Identity;
+using UCB.Practicas.Infrastructure;
 using UCB.Practicas.Internships;
 using UCB.Practicas.Monitoring;
 using UCB.Practicas.Users;
@@ -53,6 +54,8 @@ builder.Services
     .AddHealthChecks()
     .AddNpgSql(connectionString, name: "postgresql", tags: ["db"]);
 
+builder.Services.AddInfrastructure(connectionString);
+
 // Punto de composición del monolito modular: cada módulo registra sus propios servicios.
 builder.Services
     .AddIdentityModule()
@@ -67,6 +70,12 @@ builder.Services
     .AddAnalyticsModule();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    // Aplica migraciones y datos iniciales solo en desarrollo.
+    await app.Services.InitializeDatabaseAsync();
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

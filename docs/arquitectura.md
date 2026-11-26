@@ -56,6 +56,16 @@ Un **único `DbContext`** y una **única base de datos**, pero con un
 - Las tablas se nombran y mapean desde el módulo dueño; los demás módulos
   consultan mediante interfaces, no con SQL cruzado.
 
+**Implementación:** `UCB.Practicas.Infrastructure` contiene el `AppDbContext`,
+los mapeos EF (`Persistence/Configurations`) y las migraciones. La API solo lo
+referencia para registrarlo en el contenedor de dependencias. Las entidades
+viven en el `Domain` de cada módulo y no se referencian entre sí: las relaciones
+cruzadas usan identificadores y se materializan en las configuraciones EF.
+
+**Concurrencia:** todas las tablas usan `xmin` como token optimista mediante un
+shadow property `uint` marcado con `IsRowVersion()`; no se crea una columna
+extra.
+
 ## 3. Decisiones (ADR)
 
 ### ADR-001 — .NET 10 LTS en lugar de .NET 8

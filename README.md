@@ -13,7 +13,7 @@ repositorio independiente (`ucb-practicas-frontend`).
 |---|---|
 | Backend | ASP.NET Core (.NET 10 LTS) — monolito modular |
 | Base de datos | PostgreSQL 16 |
-| ORM | EF Core (a partir de la etapa 1) |
+| ORM | EF Core 10 + Npgsql |
 | API | REST / JSON, versionada en `/api/v1` |
 | Infraestructura local | Docker Compose (PostgreSQL + Adminer) |
 
@@ -33,10 +33,12 @@ ucb-practicas-backend/
 ├── database/                       # Scripts y documentación del esquema
 ├── docs/
 │   ├── arquitectura.md             # ADRs y reglas de diseño
-│   └── api-contrato.md             # Contrato que consume el frontend
+│   ├── api-contrato.md             # Contrato que consume el frontend
+│   └── modelo-datos.md             # Entidades, relaciones e integridad
 └── src/
     ├── UCB.Practicas.Api/          # Host: composición, middleware, Swagger
-    ├── UCB.Practicas.Shared/       # Result<T>, PagedResult<T>
+    ├── UCB.Practicas.Infrastructure/  # DbContext, mapeos EF, migraciones y seed
+    ├── UCB.Practicas.Shared/       # Result<T>, PagedResult<T>, EntityBase
     └── Modules/                    # 10 módulos del monolito
         ├── Identity/
         ├── Users/
@@ -52,7 +54,8 @@ ucb-practicas-backend/
 
 Cada módulo expone `XxxModule.AddXxxModule()` y organiza su código en
 `Domain/`, `Application/` e `Infrastructure/`. La API es el único proyecto que
-conoce a todos los módulos.
+conoce a todos los módulos; `UCB.Practicas.Infrastructure` es el único que
+conoce la persistencia.
 
 ## Requisitos
 
@@ -68,9 +71,19 @@ cp .env.example .env
 # 2. PostgreSQL + Adminer
 docker compose up -d
 
-# 3. API
+# 3. API (en Development aplica migraciones y seed automáticamente)
 dotnet run --project src/UCB.Practicas.Api
 ```
+
+Credenciales del administrador sembrado (solo desarrollo):
+
+| Campo | Valor |
+|---|---|
+| Correo | `admin@ucb.edu.bo` |
+| Contraseña | `UcbAdmin2026!` |
+
+Se definen en `appsettings.Development.json` (`Seed:AdminEmail` y
+`Seed:AdminPassword`). Cambiarlas antes de cualquier despliegue.
 
 | Servicio | URL |
 |---|---|
@@ -83,6 +96,24 @@ dotnet run --project src/UCB.Practicas.Api
 Credenciales locales de desarrollo: ver `.env.example` y
 `src/UCB.Practicas.Api/appsettings.Development.json`. **Nunca** usar estas
 credenciales fuera del entorno local.
+
+## Base de datos
+
+Un solo `AppDbContext` y un schema PostgreSQL por módulo (`identity`, `users`,
+`careers`, `career_config`, `companies`, `internships`, `documents`,
+`monitoring`, `evaluation`). Ver `docs/modelo-datos.md`.
+
+```bash
+dotnet tool restore        # instala dotnet-ef local
+dotnet ef migrations add <Nombre> \
+  --project src/UCB.Practicas.Infrastructure \
+  --startup-project src/UCB.Practicas.Api \
+  --output-dir Persistence/Migrations
+
+dotnet ef database update \
+  --project src/UCB.Practicas.Infrastructure \
+  --startup-project src/UCB.Practicas.Api
+```
 
 ## Comandos
 
@@ -100,13 +131,17 @@ docker compose down -v       # borra datos locales
 **Etapa 0 — base ejecutable (completada):** solución con 10 módulos,
 PostgreSQL en Docker, Swagger, CORS, manejo de errores y `/health`.
 
-**Siguiente:** modelo de datos y migración inicial (etapa 1).
+**Etapa 1 — modelo de datos (completada):** 18 tablas en 9 schemas, claves
+foráneas compuestas de integridad, migración inicial, roles y administrador
+sembrados, y `xmin` como token de concurrencia.
+
+**Siguiente:** autenticación y autorización (etapa 2).
 
 ## Documentación
 
 - [Arquitectura y decisiones](docs/arquitectura.md)
 - [Contrato de la API](docs/api-contrato.md)
-- Modelo de datos (se incorpora en la etapa 1)
+- [Modelo de datos](docs/modelo-datos.md)
 
 ## Alcance
 
