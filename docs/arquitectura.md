@@ -92,9 +92,13 @@ Angular.
 
 ### ADR-004 — Autenticación con JWT y refresh token
 
-**Decisión:** access token de vida corta + refresh token rotativo; contraseñas
-con `PasswordHasher` de ASP.NET Core Identity (PBKDF2).
+**Decisión:** access token de vida corta (15 minutos) + refresh token rotativo
+(7 días) almacenado en una cookie `HttpOnly`; contraseñas con `PasswordHasher`
+de ASP.NET Core Identity (PBKDF2).
 **Motivo:** no inventar criptografía, permitir revocación y sesiones seguras.
+**Detalle:** solo se persiste el hash SHA-256 del refresh token. Si se presenta
+un token ya rotado, se interpreta como robo y se revocan todas las sesiones del
+usuario. El access token vive en memoria del frontend, no en `localStorage`.
 
 ### ADR-005 — Autorización por rol **y por alcance**
 
@@ -135,6 +139,21 @@ registrar usuarios. No se implementa verificación por correo.
 **Decisión:** identificadores, nombres de clases y rutas en inglés; textos de
 interfaz, mensajes de error y documentación en español.
 **Motivo:** convención del ecosistema y consistencia con librerías.
+
+### ADR-010 — Claims de rol con alcance por carrera
+
+**Decisión:** además del claim estándar `role`, el token incluye
+`career_role` con formato `ROL:careerId` y `career` con cada carrera vinculada.
+**Motivo:** `[Authorize(Roles=...)]` resuelve capacidades, pero no dice en qué
+carrera. Los endpoints usan `HasRoleInCareer`/`CanAccessCareer` para el alcance
+y así un docente de una carrera no puede operar sobre otra.
+
+### ADR-011 — Seguridad cerrada por defecto
+
+**Decisión:** política de autorización de respaldo que exige autenticación en
+todos los endpoints; lo público se marca explícitamente con `[AllowAnonymous]`.
+El login tiene rate limiting por IP (20 intentos por minuto).
+**Motivo:** un endpoint nuevo queda protegido aunque se olvide el atributo.
 
 ## 4. Modelo de permisos (resumen)
 

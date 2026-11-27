@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.OpenApi;
 using UCB.Practicas.Analytics;
@@ -43,7 +45,24 @@ builder.Services.AddCors(options =>
     options.AddPolicy(DevCorsPolicy, policy =>
         policy.WithOrigins(allowedOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod()));
+            .AllowAnyMethod()
+            .AllowCredentials()));
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    // Límite por IP para el inicio de sesión: mitiga fuerza bruta.
+    options.AddPolicy("auth", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+});
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException(
@@ -57,8 +76,9 @@ builder.Services
 builder.Services.AddInfrastructure(connectionString);
 
 // Punto de composición del monolito modular: cada módulo registra sus propios servicios.
+builder.Services.AddIdentityModule(builder.Configuration);
+
 builder.Services
-    .AddIdentityModule()
     .AddUsersModule()
     .AddCareersModule()
     .AddCareerConfigModule()
@@ -91,13 +111,17 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(DevCorsPolicy);
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = WriteHealthResponse
-});
+}).AllowAnonymous();
 
 app.Run();
 

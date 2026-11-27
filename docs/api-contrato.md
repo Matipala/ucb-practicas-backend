@@ -24,6 +24,24 @@ backend es el dueño del contrato; el frontend lo consume, no lo define.
 | Autenticación | `Authorization: Bearer <access_token>` (etapa 2) |
 | Zona horaria de presentación | `America/La_Paz` (la conversión es responsabilidad del frontend) |
 
+## Autenticación
+
+| Método | Ruta | Cuerpo / cookie | Respuesta |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/login` | `{ email, password }` | `200` + access token + cookie de refresh |
+| `POST` | `/api/v1/auth/refresh` | cookie `ucb_refresh_token` | `200` + nuevo access token y cookie rotada |
+| `POST` | `/api/v1/auth/logout` | cookie `ucb_refresh_token` | `204` |
+| `GET` | `/api/v1/auth/me` | `Authorization: Bearer` | `200` + usuario, roles y carreras |
+
+- El **access token** se envía en `Authorization: Bearer <token>` y dura 15 minutos.
+- El **refresh token** viaja en una cookie `HttpOnly`, `SameSite=Lax` y `Path=/api/v1/auth`;
+  el frontend no puede leerlo.
+- La cookie `ucb_session=1` (legible, sin datos sensibles) solo indica que hay una
+  sesión que se puede restaurar.
+- `401` con credenciales inválidas o sesión expirada; `429` al superar el límite de intentos.
+- En producción, servir el frontend y la API bajo el mismo sitio (subdominios del
+  mismo dominio) para que `SameSite=Lax` funcione sin CSRF adicional.
+
 ## Reglas de evolución
 
 1. Los cambios **compatibles** (nuevos campos opcionales, nuevos endpoints) se

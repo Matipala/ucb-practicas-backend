@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace UCB.Practicas.Api.Controllers;
@@ -8,6 +9,7 @@ namespace UCB.Practicas.Api.Controllers;
 [ApiController]
 [Route("api/v1/system")]
 [Produces("application/json")]
+[AllowAnonymous]
 public sealed class SystemController(IHostEnvironment environment) : ControllerBase
 {
     [HttpGet("info")]

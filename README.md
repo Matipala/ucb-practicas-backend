@@ -68,22 +68,34 @@ conoce la persistencia.
 # 1. Variables de entorno (opcional; hay valores por defecto de desarrollo)
 cp .env.example .env
 
-# 2. PostgreSQL + Adminer
+# 2. Secreto JWT (obligatorio; no se versiona)
+dotnet user-secrets init --project src/UCB.Practicas.Api
+dotnet user-secrets set "Jwt:Secret" "$(openssl rand -base64 48)" \
+  --project src/UCB.Practicas.Api
+
+# 3. PostgreSQL + Adminer
 docker compose up -d
 
-# 3. API (en Development aplica migraciones y seed automáticamente)
+# 4. API (en Development aplica migraciones y seed automáticamente)
 dotnet run --project src/UCB.Practicas.Api
 ```
 
-Credenciales del administrador sembrado (solo desarrollo):
+El secreto JWT también puede definirse con la variable de entorno
+`Jwt__Secret` (mínimo 32 bytes). Sin él, la API no arranca.
 
-| Campo | Valor |
-|---|---|
-| Correo | `admin@ucb.edu.bo` |
-| Contraseña | `UcbAdmin2026!` |
+### Usuarios de demostración (solo desarrollo)
 
-Se definen en `appsettings.Development.json` (`Seed:AdminEmail` y
-`Seed:AdminPassword`). Cambiarlas antes de cualquier despliegue.
+| Perfil | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@ucb.edu.bo` | `UcbAdmin2026!` |
+| Docente encargado | `docente@ucb.edu.bo` | `Demo2026!` |
+| Director de carrera | `director@ucb.edu.bo` | `Demo2026!` |
+| Estudiante | `estudiante@ucb.edu.bo` | `Demo2026!` |
+| Tutor empresarial | `tutor@empresa-demo.com` | `Demo2026!` |
+
+El tutor usa un correo externo: la restricción `@ucb.edu.bo` aplica solo a
+cuentas institucionales. El seed se controla con `Seed:DemoData` en
+`appsettings.Development.json` y **no se ejecuta en producción**.
 
 | Servicio | URL |
 |---|---|
@@ -96,6 +108,22 @@ Se definen en `appsettings.Development.json` (`Seed:AdminEmail` y
 Credenciales locales de desarrollo: ver `.env.example` y
 `src/UCB.Practicas.Api/appsettings.Development.json`. **Nunca** usar estas
 credenciales fuera del entorno local.
+
+## Autenticación
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `POST` | `/api/v1/auth/login` | Valida credenciales; devuelve el access token y fija la cookie de refresh. |
+| `POST` | `/api/v1/auth/refresh` | Rota la cookie de refresh y devuelve un nuevo access token. |
+| `POST` | `/api/v1/auth/logout` | Revoca la sesión y elimina las cookies. |
+| `GET` | `/api/v1/auth/me` | Devuelve el usuario autenticado y sus roles por carrera. |
+
+- **Access token:** JWT de 15 minutos, se mantiene en memoria en el frontend.
+- **Refresh token:** 7 días, en cookie `HttpOnly`, `SameSite=Lax`, rotativo.
+- **Reutilización de un refresh ya usado:** se revocan todas las sesiones del usuario.
+- **Autorización cerrada por defecto:** todo endpoint exige autenticación salvo
+  `[AllowAnonymous]`.
+- **Límite de intentos:** 20 inicios de sesión por minuto por IP.
 
 ## Base de datos
 
@@ -135,7 +163,12 @@ PostgreSQL en Docker, Swagger, CORS, manejo de errores y `/health`.
 foráneas compuestas de integridad, migración inicial, roles y administrador
 sembrados, y `xmin` como token de concurrencia.
 
-**Siguiente:** autenticación y autorización (etapa 2).
+**Etapa 2 — autenticación y autorización (completada):** JWT + refresh rotativo
+en cookie HttpOnly, políticas por rol, claims de alcance por carrera, bloqueo
+por defecto, rate limiting y frontend con login, guards e interceptor. Seis
+pruebas unitarias aprobadas.
+
+**Siguiente:** gestión de usuarios, roles y carreras (etapa 3).
 
 ## Documentación
 
