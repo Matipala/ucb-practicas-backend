@@ -1,12 +1,23 @@
 namespace UCB.Practicas.Shared.Results;
 
+public enum ResultErrorType
+{
+    Validation,
+    NotFound,
+    Conflict,
+    Forbidden,
+}
+
 /// <summary>
 /// Resultado de una operación de aplicación sin valor de retorno.
 /// Permite expresar éxito/fallo sin usar excepciones para flujos esperados.
 /// </summary>
 public class Result
 {
-    protected Result(bool isSuccess, string? error)
+    protected Result(
+        bool isSuccess,
+        string? error,
+        ResultErrorType errorType = ResultErrorType.Validation)
     {
         if (isSuccess && error is not null)
         {
@@ -20,6 +31,7 @@ public class Result
 
         IsSuccess = isSuccess;
         Error = error;
+        ErrorType = errorType;
     }
 
     public bool IsSuccess { get; }
@@ -28,20 +40,30 @@ public class Result
 
     public string? Error { get; }
 
+    public ResultErrorType ErrorType { get; }
+
     public static Result Success() => new(true, null);
 
-    public static Result Failure(string error) => new(false, error);
+    public static Result Failure(string error, ResultErrorType errorType = ResultErrorType.Validation) =>
+        new(false, error, errorType);
 
     public static Result<T> Success<T>(T value) => new(value, true, null);
 
-    public static Result<T> Failure<T>(string error) => new(default, false, error);
+    public static Result<T> Failure<T>(
+        string error,
+        ResultErrorType errorType = ResultErrorType.Validation) =>
+        new(default, false, error, errorType);
 }
 
 /// <summary>Resultado de una operación que devuelve un valor.</summary>
 public sealed class Result<T> : Result
 {
-    internal Result(T? value, bool isSuccess, string? error)
-        : base(isSuccess, error) => Value = value;
+    internal Result(
+        T? value,
+        bool isSuccess,
+        string? error,
+        ResultErrorType errorType = ResultErrorType.Validation)
+        : base(isSuccess, error, errorType) => Value = value;
 
     public T? Value { get; }
 }

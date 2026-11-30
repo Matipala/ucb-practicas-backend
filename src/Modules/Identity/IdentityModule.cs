@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using UCB.Practicas.Identity.Application;
 using UCB.Practicas.Identity.Domain;
+using UCB.Practicas.Shared.Security;
 
 namespace UCB.Practicas.Identity;
 

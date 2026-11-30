@@ -125,6 +125,32 @@ credenciales fuera del entorno local.
   `[AllowAnonymous]`.
 - **Límite de intentos:** 20 inicios de sesión por minuto por IP.
 
+## Administración
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| `GET` | `/api/v1/careers` | Autenticado; el administrador ve todas, el resto solo las suyas |
+| `GET` | `/api/v1/careers/{id}` | Autenticado, con alcance por carrera |
+| `POST` / `PUT` | `/api/v1/careers` | Solo administrador |
+| `GET` | `/api/v1/academic-periods` | Autenticado |
+| `POST` / `PUT` | `/api/v1/academic-periods` | Solo administrador |
+| `GET` | `/api/v1/users` | Solo administrador (búsqueda, rol, carrera, estado) |
+| `POST` / `PUT` | `/api/v1/users` | Solo administrador |
+| `GET` | `/api/v1/roles` | Solo administrador |
+| `GET` | `/api/v1/profile` | Autenticado (perfil propio) |
+| `POST` | `/api/v1/profile/change-password` | Autenticado |
+
+Reglas aplicadas en el backend:
+
+- Las cuentas institucionales exigen correo `@ucb.edu.bo`; solo el tutor
+  empresarial puede usar uno externo.
+- Los roles de docente, director y estudiante exigen carrera; el
+  administrador y el tutor son globales.
+- Un administrador no puede desactivarse ni quitarse su propio rol.
+- Cambiar la contraseña revoca todas las sesiones activas.
+- La UI asigna un perfil principal por usuario; la API admite varios roles con
+  alcance por carrera.
+
 ## Base de datos
 
 Un solo `AppDbContext` y un schema PostgreSQL por módulo (`identity`, `users`,
@@ -168,7 +194,12 @@ en cookie HttpOnly, políticas por rol, claims de alcance por carrera, bloqueo
 por defecto, rate limiting y frontend con login, guards e interceptor. Seis
 pruebas unitarias aprobadas.
 
-**Siguiente:** gestión de usuarios, roles y carreras (etapa 3).
+**Etapa 3 — usuarios, roles y carreras (completada):** CRUD de carreras y
+periodos, alta y edición de usuarios con roles acotados por carrera, validación
+de dominio de correo, perfil propio, cambio de contraseña y pantallas Angular
+con tablas, filtros y diálogos. Catorce pruebas unitarias aprobadas.
+
+**Siguiente:** configuración multicarrera (etapa 4).
 
 ## Documentación
 

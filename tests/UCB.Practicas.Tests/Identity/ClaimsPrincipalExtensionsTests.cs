@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using UCB.Practicas.Identity.Application;
 using UCB.Practicas.Identity.Domain;
+using UCB.Practicas.Shared.Security;
 
 namespace UCB.Practicas.Tests.Identity;
 

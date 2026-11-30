@@ -42,6 +42,24 @@ backend es el dueño del contrato; el frontend lo consume, no lo define.
 - En producción, servir el frontend y la API bajo el mismo sitio (subdominios del
   mismo dominio) para que `SameSite=Lax` funcione sin CSRF adicional.
 
+## Administración
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| `GET` | `/api/v1/careers?page&pageSize&search&isActive` | Autenticado, filtrado por carrera |
+| `POST` / `PUT` | `/api/v1/careers` | Administrador |
+| `GET` | `/api/v1/academic-periods` | Autenticado |
+| `POST` / `PUT` | `/api/v1/academic-periods` | Administrador |
+| `GET` | `/api/v1/users?page&pageSize&search&roleCode&careerId` | Administrador |
+| `POST` / `PUT` | `/api/v1/users` | Administrador |
+| `GET` | `/api/v1/roles` | Administrador |
+| `GET` | `/api/v1/profile` | Autenticado |
+| `POST` | `/api/v1/profile/change-password` | Autenticado |
+
+Los listados devuelven `PagedResult<T>`. Los errores de validación son `400`,
+los recursos fuera del alcance `404`, los duplicados `409` y las operaciones no
+permitidas `403`.
+
 ## Reglas de evolución
 
 1. Los cambios **compatibles** (nuevos campos opcionales, nuevos endpoints) se

@@ -1,6 +1,6 @@
-namespace UCB.Practicas.Identity.Domain;
+namespace UCB.Practicas.Shared.Security;
 
-/// <summary>Códigos técnicos de los roles del sistema.</summary>
+/// <summary>Códigos técnicos de los roles del sistema, compartidos entre módulos.</summary>
 public static class RoleCodes
 {
     public const string Admin = "ADMIN";
