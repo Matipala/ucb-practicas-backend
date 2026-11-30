@@ -91,6 +91,8 @@ El secreto JWT también puede definirse con la variable de entorno
 | Docente encargado | `docente@ucb.edu.bo` | `Demo2026!` |
 | Director de carrera | `director@ucb.edu.bo` | `Demo2026!` |
 | Estudiante | `estudiante@ucb.edu.bo` | `Demo2026!` |
+| Docente encargado (ING-CIV) | `docente.civ@ucb.edu.bo` | `Demo2026!` |
+| Estudiante (ING-CIV) | `estudiante.civ@ucb.edu.bo` | `Demo2026!` |
 | Tutor empresarial | `tutor@empresa-demo.com` | `Demo2026!` |
 
 El tutor usa un correo externo: la restricción `@ucb.edu.bo` aplica solo a
@@ -227,6 +229,7 @@ dotnet ef database update \
 ```bash
 dotnet build
 dotnet test
+python3 scripts/smoke-test.py   # requiere la API en ejecución y el seed demo
 docker compose ps
 docker compose logs -f postgres
 docker compose down          # conserva datos
@@ -265,14 +268,23 @@ administrativa con gestión de tutores por empresa.
 configuración vigente, snapshot de horas, consultas con alcance por rol,
 asignación de tutor y aprobación/rechazo por el docente encargado.
 
-**Siguiente:** cierre del 25 % (etapa 6): pruebas funcionales, datos demo,
-manual de ejecución y documentación.
+**Etapa 6 — cierre del 25 % (completada):** seed demo reproducible desde una
+base limpia, smoke test de 15 comprobaciones, matriz de pruebas funcionales,
+manual de ejecución y guion de demostración.
+
+**El alcance funcional del 25 % está completo y demostrable.**
+
+**Siguiente (segunda etapa):** gestión documental, seguimiento de actividades y
+horas, evaluaciones y analítica.
 
 ## Documentación
 
 - [Arquitectura y decisiones](docs/arquitectura.md)
 - [Contrato de la API](docs/api-contrato.md)
 - [Modelo de datos](docs/modelo-datos.md)
+- [Manual de ejecución](docs/manual-ejecucion.md)
+- [Pruebas funcionales](docs/pruebas-funcionales.md)
+- [Guion de demostración](docs/guion-demo.md)
 
 ## Alcance
 

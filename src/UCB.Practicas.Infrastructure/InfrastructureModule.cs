@@ -9,6 +9,8 @@ using UCB.Practicas.Companies.Application.Abstractions;
 using UCB.Practicas.Companies.Domain;
 using UCB.Practicas.Identity.Application.Abstractions;
 using UCB.Practicas.Identity.Domain;
+using UCB.Practicas.CareerConfig.Domain;
+using UCB.Practicas.Internships.Domain;
 using UCB.Practicas.Infrastructure.Auth;
 using UCB.Practicas.Infrastructure.Careers;
 using UCB.Practicas.Infrastructure.CareerConfig;
@@ -71,30 +73,38 @@ internal static class DatabaseSeeder
         IConfiguration configuration,
         CancellationToken cancellationToken = default)
     {
-        await SeedAcademicPeriodAsync(db, cancellationToken);
+        var period = await EnsureAcademicPeriodAsync(db, cancellationToken);
+
         await SeedAdminAsync(db, passwordHasher, configuration, cancellationToken);
-        await SeedDemoAsync(db, passwordHasher, configuration, cancellationToken);
+        await SeedDemoAsync(db, passwordHasher, configuration, period, cancellationToken);
     }
 
-    private static async Task SeedAcademicPeriodAsync(
+    private static async Task<AcademicPeriod> EnsureAcademicPeriodAsync(
         AppDbContext db,
         CancellationToken cancellationToken)
     {
-        if (await db.AcademicPeriods.AnyAsync(cancellationToken))
+        var period = await db.AcademicPeriods.FirstOrDefaultAsync(
+            candidate => candidate.Code == "2027-1",
+            cancellationToken);
+
+        if (period is not null)
         {
-            return;
+            return period;
         }
 
-        db.AcademicPeriods.Add(new AcademicPeriod
+        period = new AcademicPeriod
         {
             Code = "2027-1",
             Name = "Semestre I - 2027",
             StartsOn = new DateOnly(2027, 2, 1),
             EndsOn = new DateOnly(2027, 6, 30),
             Status = AcademicPeriodStatus.Planned,
-        });
+        };
 
+        db.AcademicPeriods.Add(period);
         await db.SaveChangesAsync(cancellationToken);
+
+        return period;
     }
 
     private static async Task SeedAdminAsync(
@@ -136,6 +146,7 @@ internal static class DatabaseSeeder
         AppDbContext db,
         IPasswordHasher<User> passwordHasher,
         IConfiguration configuration,
+        AcademicPeriod period,
         CancellationToken cancellationToken)
     {
         if (!configuration.GetValue<bool>("Seed:DemoData"))
@@ -150,43 +161,22 @@ internal static class DatabaseSeeder
             return;
         }
 
-        var career = await db.Careers.FirstOrDefaultAsync(
-            candidate => candidate.Code == "ING-SIS",
+        var adminEmail = (configuration["Seed:AdminEmail"] ?? "admin@ucb.edu.bo").ToLowerInvariant();
+        var admin = await db.Users.FirstOrDefaultAsync(
+            candidate => candidate.Email == adminEmail,
             cancellationToken);
 
-        if (career is null)
+        if (admin is null)
         {
-            career = new Career
-            {
-                Code = "ING-SIS",
-                Name = "Ingeniería de Sistemas",
-                Description = "Carrera de demostración",
-                IsActive = true,
-            };
-
-            db.Careers.Add(career);
-            await db.SaveChangesAsync(cancellationToken);
+            return;
         }
 
-        var company = await db.Companies.FirstOrDefaultAsync(
-            candidate => candidate.TaxId == "1234567",
-            cancellationToken);
+        var sis = await EnsureCareerAsync(
+            db, "ING-SIS", "Ingeniería de Sistemas", "Carrera de demostración", cancellationToken);
+        var civil = await EnsureCareerAsync(
+            db, "ING-CIV", "Ingeniería Civil", "Carrera de demostración", cancellationToken);
 
-        if (company is null)
-        {
-            company = new Company
-            {
-                LegalName = "Empresa Demo S.R.L.",
-                TradeName = "Empresa Demo",
-                TaxId = "1234567",
-                Sector = "Tecnología",
-                City = "Santa Cruz de la Sierra",
-                IsActive = true,
-            };
-
-            db.Companies.Add(company);
-            await db.SaveChangesAsync(cancellationToken);
-        }
+        var company = await EnsureCompanyAsync(db, cancellationToken);
 
         var teacher = await EnsureUserAsync(
             db, passwordHasher, "docente@ucb.edu.bo", "Docente", "Demo", password, cancellationToken);
@@ -194,20 +184,235 @@ internal static class DatabaseSeeder
             db, passwordHasher, "director@ucb.edu.bo", "Director", "Demo", password, cancellationToken);
         var student = await EnsureUserAsync(
             db, passwordHasher, "estudiante@ucb.edu.bo", "Estudiante", "Demo", password, cancellationToken);
+        var civilTeacher = await EnsureUserAsync(
+            db, passwordHasher, "docente.civ@ucb.edu.bo", "Docente", "Civil", password, cancellationToken);
+        var civilStudent = await EnsureUserAsync(
+            db, passwordHasher, "estudiante.civ@ucb.edu.bo", "Estudiante", "Civil", password, cancellationToken);
         var tutor = await EnsureUserAsync(
             db, passwordHasher, "tutor@empresa-demo.com", "Tutor", "Demo", password, cancellationToken);
 
-        await EnsureUserCareerAsync(db, teacher.Id, career.Id, null, cancellationToken);
-        await EnsureUserCareerAsync(db, director.Id, career.Id, null, cancellationToken);
-        await EnsureUserCareerAsync(db, student.Id, career.Id, "2021-0001", cancellationToken);
+        await EnsureUserCareerAsync(db, teacher.Id, sis.Id, null, cancellationToken);
+        await EnsureUserCareerAsync(db, director.Id, sis.Id, null, cancellationToken);
+        await EnsureUserCareerAsync(db, student.Id, sis.Id, "2021-0001", cancellationToken);
+        await EnsureUserCareerAsync(db, civilTeacher.Id, civil.Id, null, cancellationToken);
+        await EnsureUserCareerAsync(db, civilStudent.Id, civil.Id, "2021-0002", cancellationToken);
 
-        await EnsureUserRoleAsync(db, teacher.Id, RoleIds.CareerTeacher, career.Id, cancellationToken);
-        await EnsureUserRoleAsync(db, director.Id, RoleIds.CareerDirector, career.Id, cancellationToken);
-        await EnsureUserRoleAsync(db, student.Id, RoleIds.Student, career.Id, cancellationToken);
+        await EnsureUserRoleAsync(db, teacher.Id, RoleIds.CareerTeacher, sis.Id, cancellationToken);
+        await EnsureUserRoleAsync(db, director.Id, RoleIds.CareerDirector, sis.Id, cancellationToken);
+        await EnsureUserRoleAsync(db, student.Id, RoleIds.Student, sis.Id, cancellationToken);
+        await EnsureUserRoleAsync(db, civilTeacher.Id, RoleIds.CareerTeacher, civil.Id, cancellationToken);
+        await EnsureUserRoleAsync(db, civilStudent.Id, RoleIds.Student, civil.Id, cancellationToken);
         await EnsureUserRoleAsync(db, tutor.Id, RoleIds.CompanyTutor, null, cancellationToken);
 
-        await EnsureCompanyTutorAsync(
+        var tutorLink = await EnsureCompanyTutorAsync(
             db, company.Id, tutor.Id, "Supervisor de prácticas", cancellationToken);
+
+        var careerConfiguration = await EnsureActiveConfigurationAsync(
+            db, sis, period, admin, cancellationToken);
+
+        await EnsureDemoPracticeAsync(
+            db,
+            student,
+            sis,
+            company,
+            tutorLink,
+            careerConfiguration,
+            cancellationToken);
+    }
+
+    private static async Task<Career> EnsureCareerAsync(
+        AppDbContext db,
+        string code,
+        string name,
+        string description,
+        CancellationToken cancellationToken)
+    {
+        var career = await db.Careers.FirstOrDefaultAsync(
+            candidate => candidate.Code == code,
+            cancellationToken);
+
+        if (career is not null)
+        {
+            return career;
+        }
+
+        career = new Career
+        {
+            Code = code,
+            Name = name,
+            Description = description,
+            IsActive = true,
+        };
+
+        db.Careers.Add(career);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return career;
+    }
+
+    private static async Task<Company> EnsureCompanyAsync(
+        AppDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var company = await db.Companies.FirstOrDefaultAsync(
+            candidate => candidate.TaxId == "1234567",
+            cancellationToken);
+
+        if (company is not null)
+        {
+            return company;
+        }
+
+        company = new Company
+        {
+            LegalName = "Empresa Demo S.R.L.",
+            TradeName = "Empresa Demo",
+            TaxId = "1234567",
+            Sector = "Tecnología",
+            City = "Santa Cruz de la Sierra",
+            IsActive = true,
+        };
+
+        db.Companies.Add(company);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return company;
+    }
+
+    private static async Task<CareerConfiguration> EnsureActiveConfigurationAsync(
+        AppDbContext db,
+        Career career,
+        AcademicPeriod period,
+        User admin,
+        CancellationToken cancellationToken)
+    {
+        var active = await db.CareerConfigurations.FirstOrDefaultAsync(
+            candidate => candidate.CareerId == career.Id
+                && candidate.AcademicPeriodId == period.Id
+                && candidate.Status == ConfigurationStatus.Active,
+            cancellationToken);
+
+        if (active is not null)
+        {
+            return active;
+        }
+
+        var nextVersion = (await db.CareerConfigurations
+            .Where(candidate => candidate.CareerId == career.Id
+                && candidate.AcademicPeriodId == period.Id)
+            .MaxAsync(candidate => (int?)candidate.Version, cancellationToken) ?? 0) + 1;
+
+        var configuration = new CareerConfiguration
+        {
+            CareerId = career.Id,
+            AcademicPeriodId = period.Id,
+            Version = nextVersion,
+            RequiredHours = 480,
+            Description = "Configuración de demostración del semestre I-2027",
+            Status = ConfigurationStatus.Active,
+            CreatedById = admin.Id,
+            ActivatedAt = DateTimeOffset.UtcNow,
+        };
+
+        db.CareerConfigurations.Add(configuration);
+
+        db.Requirements.AddRange(
+            new Requirement
+            {
+                CareerConfigurationId = configuration.Id,
+                Name = "Carta de aceptación",
+                Description = "Documento firmado por la empresa receptora",
+                RequiresDocument = true,
+                IsMandatory = true,
+                AllowedFormats = "pdf",
+                MaxSizeMb = 5,
+                SortOrder = 0,
+                IsActive = true,
+            },
+            new Requirement
+            {
+                CareerConfigurationId = configuration.Id,
+                Name = "Seguro de accidentes",
+                Description = "Vigente durante todo el periodo de la práctica",
+                RequiresDocument = true,
+                IsMandatory = false,
+                AllowedFormats = "pdf,jpg,png",
+                MaxSizeMb = 3,
+                SortOrder = 1,
+                IsActive = true,
+            },
+            new Requirement
+            {
+                CareerConfigurationId = configuration.Id,
+                Name = "Informe de avance",
+                RequiresDocument = true,
+                IsMandatory = true,
+                AllowedFormats = "pdf",
+                MaxSizeMb = 10,
+                SortOrder = 2,
+                IsActive = true,
+            });
+
+        db.EvaluationCriteria.AddRange(
+            new EvaluationCriterion
+            {
+                CareerConfigurationId = configuration.Id,
+                Name = "Desempeño",
+                Description = "Evaluación del tutor empresarial",
+                Scope = CriterionScope.Company,
+                MaxScore = 40,
+                SortOrder = 0,
+                IsActive = true,
+            },
+            new EvaluationCriterion
+            {
+                CareerConfigurationId = configuration.Id,
+                Name = "Informe final",
+                Scope = CriterionScope.Academic,
+                MaxScore = 60,
+                SortOrder = 1,
+                IsActive = true,
+            });
+
+        await db.SaveChangesAsync(cancellationToken);
+
+        return configuration;
+    }
+
+    private static async Task EnsureDemoPracticeAsync(
+        AppDbContext db,
+        User student,
+        Career career,
+        Company company,
+        CompanyTutor? tutorLink,
+        CareerConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        var exists = await db.Practices.AnyAsync(
+            candidate => candidate.StudentId == student.Id
+                && candidate.CareerId == career.Id,
+            cancellationToken);
+
+        if (exists)
+        {
+            return;
+        }
+
+        db.Practices.Add(new Practice
+        {
+            StudentId = student.Id,
+            CareerId = career.Id,
+            CompanyId = company.Id,
+            CompanyTutorId = tutorLink?.Id,
+            CareerConfigurationId = configuration.Id,
+            Status = InternshipStatus.Registered,
+            StartDate = new DateOnly(2027, 3, 1),
+            EndDate = new DateOnly(2027, 6, 15),
+            RequiredHours = configuration.RequiredHours,
+            Modality = Modality.Onsite,
+        });
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     private static async Task<User> EnsureUserAsync(
@@ -316,31 +521,34 @@ internal static class DatabaseSeeder
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    private static async Task EnsureCompanyTutorAsync(
+    private static async Task<CompanyTutor?> EnsureCompanyTutorAsync(
         AppDbContext db,
         Guid companyId,
         Guid userId,
         string position,
         CancellationToken cancellationToken)
     {
-        var exists = await db.CompanyTutors.AnyAsync(
+        var existing = await db.CompanyTutors.FirstOrDefaultAsync(
             candidate => candidate.CompanyId == companyId && candidate.UserId == userId,
             cancellationToken);
 
-        if (exists)
+        if (existing is not null)
         {
-            return;
+            return existing;
         }
 
-        db.CompanyTutors.Add(new CompanyTutor
+        var tutor = new CompanyTutor
         {
             CompanyId = companyId,
             UserId = userId,
             Position = position,
             IsActive = true,
-        });
+        };
 
+        db.CompanyTutors.Add(tutor);
         await db.SaveChangesAsync(cancellationToken);
+
+        return tutor;
     }
 
     private static Task<bool> UserExistsAsync(
