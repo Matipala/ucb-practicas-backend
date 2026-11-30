@@ -140,16 +140,26 @@ credenciales fuera del entorno local.
 | `GET` | `/api/v1/profile` | Autenticado (perfil propio) |
 | `POST` | `/api/v1/profile/change-password` | Autenticado |
 
-Reglas aplicadas en el backend:
+## Configuración multicarrera
 
-- Las cuentas institucionales exigen correo `@ucb.edu.bo`; solo el tutor
-  empresarial puede usar uno externo.
-- Los roles de docente, director y estudiante exigen carrera; el
-  administrador y el tutor son globales.
-- Un administrador no puede desactivarse ni quitarse su propio rol.
-- Cambiar la contraseña revoca todas las sesiones activas.
-- La UI asigna un perfil principal por usuario; la API admite varios roles con
-  alcance por carrera.
+| Método | Ruta | Permiso |
+|---|---|---|
+| `GET` | `/api/v1/career-configurations?careerId&academicPeriodId` | Docente o director de la carrera (el administrador puede consultar) |
+| `GET` | `/api/v1/career-configurations/{id}` | Igual que el listado |
+| `POST` | `/api/v1/career-configurations` | Solo docente encargado de la carrera |
+| `PUT` | `/api/v1/career-configurations/{id}` | Solo docente, y solo si está en borrador |
+| `POST` | `/api/v1/career-configurations/{id}/activate` | Solo docente, y solo si está en borrador |
+
+Reglas del versionado:
+
+- Cada configuración pertenece a una carrera y un periodo académico.
+- Puede existir **una versión vigente y un borrador** por carrera y periodo.
+- Un borrador se edita y luego se activa; la versión vigente anterior pasa a
+  archivada.
+- Una configuración vigente **no se edita**: se crea una versión nueva.
+- No se configura un periodo cerrado.
+- Los requisitos incluyen formatos y tamaño máximo; los criterios se dividen en
+  ámbito empresarial y académico.
 
 ## Base de datos
 
@@ -199,7 +209,12 @@ periodos, alta y edición de usuarios con roles acotados por carrera, validació
 de dominio de correo, perfil propio, cambio de contraseña y pantallas Angular
 con tablas, filtros y diálogos. Catorce pruebas unitarias aprobadas.
 
-**Siguiente:** configuración multicarrera (etapa 4).
+**Etapa 4 — configuración multicarrera (completada):** configuración versionada
+por carrera y periodo, requisitos documentales, criterios de evaluación,
+activación con archivado de la versión anterior, inmutabilidad tras activar y
+pantalla del docente con vista de solo lectura para el director.
+
+**Siguiente:** registro y consulta de prácticas (etapa 5).
 
 ## Documentación
 

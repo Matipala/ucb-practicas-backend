@@ -4,11 +4,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using UCB.Practicas.Careers.Application.Abstractions;
 using UCB.Practicas.Careers.Domain;
+using UCB.Practicas.CareerConfig.Application.Abstractions;
 using UCB.Practicas.Companies.Domain;
 using UCB.Practicas.Identity.Application.Abstractions;
 using UCB.Practicas.Identity.Domain;
 using UCB.Practicas.Infrastructure.Auth;
 using UCB.Practicas.Infrastructure.Careers;
+using UCB.Practicas.Infrastructure.CareerConfig;
 using UCB.Practicas.Infrastructure.Persistence;
 using UCB.Practicas.Infrastructure.Users;
 using UCB.Practicas.Users.Application.Abstractions;
@@ -32,6 +34,7 @@ public static class InfrastructureModule
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ICareerService, CareerService>();
+        services.AddScoped<ICareerConfigurationService, CareerConfigurationService>();
         services.AddScoped<IUserService, UserService>();
 
         return services;

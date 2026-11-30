@@ -155,6 +155,18 @@ todos los endpoints; lo público se marca explícitamente con `[AllowAnonymous]`
 El login tiene rate limiting por IP (20 intentos por minuto).
 **Motivo:** un endpoint nuevo queda protegido aunque se olvide el atributo.
 
+### ADR-012 — Configuración versionada e inmutable
+
+**Decisión:** la configuración de una carrera se versiona por periodo
+académico. Puede existir una versión vigente y un borrador; al activar el
+borrador, la versión anterior se archiva. Una configuración vigente no se
+edita: se crea una versión nueva. Los requisitos y criterios pertenecen a la
+versión, no a la carrera.
+
+**Motivo:** dos prácticas del mismo periodo deben regirse por las mismas
+condiciones, y el historial no puede cambiar retroactivamente cuando la carrera
+actualiza sus requisitos. La analítica por periodo necesita esa estabilidad.
+
 ## 4. Modelo de permisos (resumen)
 
 | Rol | Alcance de datos |

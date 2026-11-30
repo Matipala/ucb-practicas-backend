@@ -35,6 +35,11 @@ public sealed class CareerConfigurationConfiguration : IEntityTypeConfiguration<
             .HasFilter("status = 'Active'")
             .HasDatabaseName("ux_career_configurations_active");
 
+        builder.HasIndex(x => new { x.CareerId, x.AcademicPeriodId })
+            .IsUnique()
+            .HasFilter("status = 'Draft'")
+            .HasDatabaseName("ux_career_configurations_draft");
+
         builder.HasOne<Career>()
             .WithMany()
             .HasForeignKey(x => x.CareerId)

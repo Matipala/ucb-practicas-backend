@@ -91,8 +91,8 @@ namespace UCB.Practicas.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CareerId", "AcademicPeriodId")
                         .IsUnique()
-                        .HasDatabaseName("ux_career_configurations_active")
-                        .HasFilter("status = 'Active'");
+                        .HasDatabaseName("ux_career_configurations_draft")
+                        .HasFilter("status = 'Draft'");
 
                     b.HasIndex("CareerId", "AcademicPeriodId", "Version")
                         .IsUnique()

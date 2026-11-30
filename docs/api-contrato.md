@@ -60,6 +60,22 @@ Los listados devuelven `PagedResult<T>`. Los errores de validación son `400`,
 los recursos fuera del alcance `404`, los duplicados `409` y las operaciones no
 permitidas `403`.
 
+## Configuración multicarrera
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| `GET` | `/api/v1/career-configurations?careerId&academicPeriodId` | Docente o director de la carrera |
+| `GET` | `/api/v1/career-configurations/{id}` | Docente o director de la carrera |
+| `POST` | `/api/v1/career-configurations` | Docente encargado de la carrera |
+| `PUT` | `/api/v1/career-configurations/{id}` | Docente, solo borradores |
+| `POST` | `/api/v1/career-configurations/{id}/activate` | Docente, solo borradores |
+
+- Una configuración vigente y un borrador como máximo por carrera y periodo.
+- Activar un borrador archiva la versión vigente anterior.
+- Una versión vigente no se modifica; se crea una nueva.
+- `409` si ya existe un borrador, si se intenta editar una vigente o si se
+  intenta activar algo que no es borrador.
+
 ## Reglas de evolución
 
 1. Los cambios **compatibles** (nuevos campos opcionales, nuevos endpoints) se

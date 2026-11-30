@@ -196,10 +196,14 @@ prácticas por gestión ni construir la analítica histórica.
 Restricciones:
 
 - Único `(career_id, academic_period_id, version)`.
-- Único parcial `(career_id, academic_period_id) WHERE status = 'ACTIVE'`:
+- Único parcial `(career_id, academic_period_id) WHERE status = 'Active'`:
   **una sola configuración vigente por carrera y periodo**.
-- Una configuración usada por al menos una práctica **no se edita**: se crea una
-  versión nueva. Regla de aplicación + validación antes de actualizar.
+- Único parcial `(career_id, academic_period_id) WHERE status = 'Draft'`:
+  **un solo borrador por carrera y periodo**.
+- Una configuración activa **no se edita**: se crea una versión nueva y se
+  activa (la anterior pasa a `Archived`). Es una regla más estricta que
+  "usada por una práctica", y garantiza que las prácticas conserven las
+  condiciones con las que nacieron.
 - `(id, career_id)` único, para las FKs compuestas que siguen.
 
 ### 4.9 `career_config.requirements`
