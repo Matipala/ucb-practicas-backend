@@ -30,4 +30,18 @@ public static class ClaimsPrincipalExtensions
             .Select(id => id!.Value)
             .Distinct()
             .ToList();
+
+    /// <summary>Carreras donde el usuario tiene un rol concreto (docente, director, estudiante...).</summary>
+    public static IReadOnlyList<Guid> GetCareerIdsForRole(
+        this ClaimsPrincipal principal,
+        string role) =>
+        principal.FindAll(AuthClaimTypes.CareerRole)
+            .Select(claim => claim.Value.Split(':', 2))
+            .Where(parts =>
+                parts.Length == 2 &&
+                string.Equals(parts[0], role, StringComparison.Ordinal) &&
+                Guid.TryParse(parts[1], out _))
+            .Select(parts => Guid.Parse(parts[1]))
+            .Distinct()
+            .ToList();
 }

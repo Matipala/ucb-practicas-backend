@@ -13,6 +13,8 @@ using UCB.Practicas.Infrastructure.Auth;
 using UCB.Practicas.Infrastructure.Careers;
 using UCB.Practicas.Infrastructure.CareerConfig;
 using UCB.Practicas.Infrastructure.Companies;
+using UCB.Practicas.Infrastructure.Internships;
+using UCB.Practicas.Internships.Application.Abstractions;
 using UCB.Practicas.Infrastructure.Persistence;
 using UCB.Practicas.Infrastructure.Users;
 using UCB.Practicas.Users.Application.Abstractions;
@@ -38,6 +40,7 @@ public static class InfrastructureModule
         services.AddScoped<ICareerService, CareerService>();
         services.AddScoped<ICareerConfigurationService, CareerConfigurationService>();
         services.AddScoped<ICompanyService, CompanyService>();
+        services.AddScoped<IPracticeService, PracticeService>();
         services.AddScoped<IUserService, UserService>();
 
         return services;

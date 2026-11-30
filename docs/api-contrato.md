@@ -92,6 +92,22 @@ permitidas `403`.
   actualiza su cargo y lo reactiva.
 - No se elimina el vínculo: se desactiva para conservar historial.
 
+## Prácticas
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| `GET` | `/api/v1/practices?page&pageSize&search&status&careerId&academicPeriodId` | Autenticado, filtrado por rol |
+| `GET` | `/api/v1/practices/{id}` | Con alcance al recurso |
+| `POST` | `/api/v1/practices` | Estudiante |
+| `POST` | `/api/v1/practices/{id}/tutor` | Docente de la carrera |
+| `POST` | `/api/v1/practices/{id}/approve` | Docente de la carrera |
+| `POST` | `/api/v1/practices/{id}/reject` | Docente de la carrera |
+
+- El registro exige configuración vigente y empresa activa; las horas quedan
+  congeladas desde la configuración.
+- Los estados iniciales son `Registered`, `InProgress` y `Rejected`.
+- Un recurso fuera del alcance responde `403`.
+
 ## Reglas de evolución
 
 1. Los cambios **compatibles** (nuevos campos opcionales, nuevos endpoints) se

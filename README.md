@@ -180,6 +180,30 @@ Reglas aplicadas:
 - La desvinculación es lógica (`isActive = false`); se conserva el historial.
 - Los listados para estudiantes y docentes muestran únicamente empresas activas.
 
+## Prácticas
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| `GET` | `/api/v1/practices?search&status&careerId&academicPeriodId` | Autenticado, con alcance por rol |
+| `GET` | `/api/v1/practices/{id}` | Dueño, docente/director de la carrera, tutor asignado o administrador |
+| `POST` | `/api/v1/practices` | Solo estudiante, para sus carreras |
+| `POST` | `/api/v1/practices/{id}/tutor` | Docente encargado de la carrera |
+| `POST` | `/api/v1/practices/{id}/approve` | Docente encargado de la carrera |
+| `POST` | `/api/v1/practices/{id}/reject` | Docente encargado de la carrera |
+
+Reglas aplicadas:
+
+- El estudiante debe estar inscrito en la carrera y existir una configuración
+  vigente para la carrera y el periodo.
+- Las horas requeridas se copian de la configuración en el momento del registro.
+- La empresa debe estar activa y el tutor, si se indica, pertenecer a ella.
+- La fecha de inicio no puede ser anterior a hoy y el fin debe ser posterior.
+- El estudiante solo ve sus prácticas; el docente y el director, las de sus
+  carreras; el tutor, solo las que tiene asignadas.
+- El docente puede asignar tutor mientras la práctica esté registrada o en curso.
+- La aprobación pasa la práctica de `Registered` a `InProgress` y registra al
+  docente que la aprobó; el rechazo la deja en `Rejected`.
+
 ## Base de datos
 
 Un solo `AppDbContext` y un schema PostgreSQL por módulo (`identity`, `users`,
@@ -237,7 +261,12 @@ pantalla del docente con vista de solo lectura para el director.
 vinculación de tutores con rol específico, desactivación lógica y pantalla
 administrativa con gestión de tutores por empresa.
 
-**Siguiente:** registro y consulta de prácticas (etapa 5b).
+**Etapa 5b — prácticas (completada):** registro por el estudiante contra la
+configuración vigente, snapshot de horas, consultas con alcance por rol,
+asignación de tutor y aprobación/rechazo por el docente encargado.
+
+**Siguiente:** cierre del 25 % (etapa 6): pruebas funcionales, datos demo,
+manual de ejecución y documentación.
 
 ## Documentación
 
