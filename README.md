@@ -161,6 +161,25 @@ Reglas del versionado:
 - Los requisitos incluyen formatos y tamaño máximo; los criterios se dividen en
   ámbito empresarial y académico.
 
+## Empresas y tutores
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| `GET` | `/api/v1/companies?search&isActive` | Autenticado; los no administradores solo ven activas |
+| `GET` | `/api/v1/companies/{id}` | Autenticado, con la misma restricción |
+| `POST` / `PUT` | `/api/v1/companies` | Solo administrador |
+| `GET` | `/api/v1/companies/{id}/tutors` | Autenticado |
+| `POST` | `/api/v1/companies/{id}/tutors` | Solo administrador (vincula o reactiva) |
+| `PUT` | `/api/v1/companies/{id}/tutors/{tutorId}` | Solo administrador |
+
+Reglas aplicadas:
+
+- El NIT es único.
+- Solo se vincula un usuario con rol **Tutor empresarial** y cuenta activa.
+- Un tutor puede colaborar con varias empresas, pero no repetirse en la misma.
+- La desvinculación es lógica (`isActive = false`); se conserva el historial.
+- Los listados para estudiantes y docentes muestran únicamente empresas activas.
+
 ## Base de datos
 
 Un solo `AppDbContext` y un schema PostgreSQL por módulo (`identity`, `users`,
@@ -214,7 +233,11 @@ por carrera y periodo, requisitos documentales, criterios de evaluación,
 activación con archivado de la versión anterior, inmutabilidad tras activar y
 pantalla del docente con vista de solo lectura para el director.
 
-**Siguiente:** registro y consulta de prácticas (etapa 5).
+**Etapa 5a — empresas y tutores (completada):** CRUD de empresas con NIT único,
+vinculación de tutores con rol específico, desactivación lógica y pantalla
+administrativa con gestión de tutores por empresa.
+
+**Siguiente:** registro y consulta de prácticas (etapa 5b).
 
 ## Documentación
 

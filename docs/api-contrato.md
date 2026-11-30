@@ -76,6 +76,22 @@ permitidas `403`.
 - `409` si ya existe un borrador, si se intenta editar una vigente o si se
   intenta activar algo que no es borrador.
 
+## Empresas y tutores
+
+| Método | Ruta | Permiso |
+|---|---|---|
+| `GET` | `/api/v1/companies?page&pageSize&search&isActive` | Autenticado |
+| `GET` | `/api/v1/companies/{id}` | Autenticado |
+| `POST` / `PUT` | `/api/v1/companies` | Administrador |
+| `GET` | `/api/v1/companies/{id}/tutors` | Autenticado |
+| `POST` | `/api/v1/companies/{id}/tutors` | Administrador |
+| `PUT` | `/api/v1/companies/{id}/tutors/{tutorId}` | Administrador |
+
+- Los no administradores solo reciben empresas activas.
+- Un tutor debe tener el rol `COMPANY_TUTOR`; si ya está vinculado, el alta
+  actualiza su cargo y lo reactiva.
+- No se elimina el vínculo: se desactiva para conservar historial.
+
 ## Reglas de evolución
 
 1. Los cambios **compatibles** (nuevos campos opcionales, nuevos endpoints) se
